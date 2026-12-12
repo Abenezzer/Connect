@@ -15,4 +15,6 @@ class Test extends Controller
     public function about(Request $request)  {
         return view("single-post");
     }
+
+   
 }
