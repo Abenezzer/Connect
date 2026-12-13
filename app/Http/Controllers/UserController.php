@@ -28,8 +28,9 @@ class UserController extends Controller
             "password" => ["required", "min:6", "max:255", "confirmed"],
         ]);
 
-        User::create($incommingData);
-        return "user created";
+        $user = User::create($incommingData);
+        Auth::login($user);
+        return redirect('/')->with("success", "Thank you for  creating an account.");
     }
 
     public function login(Request $request)
@@ -46,8 +47,18 @@ class UserController extends Controller
 
         if (Auth::attempt($credential)) {
             $request->session()->regenerate();
+            return redirect('/')->with("success", "You have successfully logged in.");
         } else {
-            return "wrong credential";
+            return redirect('/')->with("failure", "Wrong username or password");
         }
+    }
+
+    public function logout(Request $request)
+    {
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerate();
+        return redirect('/')->with("success", "You are now logged out.");
     }
 }
