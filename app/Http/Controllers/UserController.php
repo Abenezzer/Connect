@@ -32,7 +32,6 @@ class UserController extends Controller
         Auth::login($user);
         return redirect('/')->with("success", "Thank you for  creating an account.");
     }
-
     public function login(Request $request)
     {
         $incomingData = $request->validate([
@@ -60,5 +59,12 @@ class UserController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerate();
         return redirect('/')->with("success", "You are now logged out.");
+    }
+
+    public function user_posts(User $user)
+    {
+        $posts = $user->posts()->latest()->get();
+        $postCount = $user->posts()->count();
+        return view('profile-posts', ["posts" => $posts, "username" => $user->username, "postCount" => $postCount]);
     }
 }
