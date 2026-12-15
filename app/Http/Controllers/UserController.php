@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Carbon\Constants\Format;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
 
 class UserController extends Controller
 {
@@ -66,5 +70,36 @@ class UserController extends Controller
         $posts = $user->posts()->latest()->get();
         $postCount = $user->posts()->count();
         return view('profile-posts', ["posts" => $posts, "username" => $user->username, "postCount" => $postCount]);
+    }
+
+    public function manageAvatarForm()
+    {
+        return view('manage-avatar');
+    }
+
+    public function storeAvatar(Request $request)
+    {
+        $validated = $request->validate([
+            'avatar' => ['required', 'image', 'max:5120'], // max 5 MB (5120 KB)
+        ]);
+
+        if ($request->hasFile('avatar')) {
+            $user = User::findOrFail(Auth::user()->id);
+            if ($user->image_link && ! str_starts_with($user->image_link, 'http')) {
+
+                if (Storage::disk('public')->exists($user->image_link)) {
+                    Storage::disk('public')->delete($user->image_link);
+                }
+            }
+            
+            $manager = new ImageManager(new Driver());
+            $image  = $manager->decode($request->file('avatar'));
+            $imageData = $image->cover(120,120)->encodeUsingFileExtension('jpg', quality: 85);
+            $fileName = $user->username . $user->id . '.jpg';
+            Storage::disk('public')->put("avatars/$fileName", $imageData);
+            $user->image_link = $fileName;
+            $user->save();
+            return back()->with('success', 'Profile Saved Successfuly.');
+        }
     }
 }

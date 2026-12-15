@@ -9,6 +9,8 @@ Route::get('/',[UserController::class, 'showCorrectHomePage'])->name('login');
 Route::post('/register', [UserController::class, 'register']);
 Route::post('/login', [UserController::class,'login']);
 Route::post('/logout', [UserController::class, 'logout']);
+Route::get('/manage-avatar', [UserController::class, 'manageAvatarForm'])->middleware('auth');
+Route::post('/manage-avatar', [UserController::class, 'storeAvatar'])->middleware('auth');
 
 
 // Post related 

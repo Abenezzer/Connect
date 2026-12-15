@@ -35,4 +35,8 @@ class User extends Authenticatable
     public function posts() {
         return $this->hasMany(Post::class, 'user_id');
     }
+
+    public function image_link() {
+        return "/storage/avatars/$this->image_link";
+    }
 }
